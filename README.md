@@ -25,14 +25,14 @@ Active only when Spotify is running and the app is not paused:
 
 ## Download
 
-If you don't want to build from source, download the latest `SpotifyControl.exe` from the [Releases](https://github.com/justrakel/SpotifyControl/releases) page and run it.
+If you don't want to build from source, download `SpotifyControl-v1.0-win-x64.exe` from the [Releases](https://github.com/justrakel/SpotifyControl/releases) page and run it. No .NET runtime installation is required.
 
-> **Note:** If you download the framework-dependent build, make sure you have the [.NET Desktop Runtime](https://dotnet.microsoft.com/download/dotnet) installed on Windows.
+> **Security:** Checksums and VirusTotal scan results are listed on the Releases page.
 
-## Requirements
+## Requirements (Building from Source)
 
 - Windows 10 / 11
-- .NET SDK (Windows Forms)
+- .NET 10 SDK (Windows Forms)
 - NuGet package: `NAudio`
 
 ## Build & Publish
@@ -44,19 +44,17 @@ git clone [https://github.com/justrakel/SpotifyControl.git](https://github.com/j
 cd SpotifyControl
 ```
 
-2. Build a single-file executable:
+2. Build a compressed, self-contained single-file executable:
 
 ```bash
-dotnet publish -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true
+dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true
 ```
 
 3. Find the generated executable inside:
 
 ```text
-SpotifyControl/bin/Release/<target-framework>/win-x64/publish/SpotifyControl.exe
+SpotifyControl/bin/Release/net10.0-windows/win-x64/publish/SpotifyControl.exe
 ```
-
-*(Replace `<target-framework>` with your installed .NET version, e.g. `net8.0-windows` or `net9.0-windows`.)*
 
 ### Run on Startup (Optional)
 
