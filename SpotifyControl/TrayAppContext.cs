@@ -41,7 +41,7 @@ namespace SpotifyControl
             _spotifyTimer.Tick += (s, e) => UpdateHotkeysState();
             _spotifyTimer.Start();
 
-            UpdateHotkeysState(); // controllo immediato all'avvio
+            UpdateHotkeysState(); // check at start up
         }
 
         //methods
@@ -127,7 +127,7 @@ namespace SpotifyControl
         private void OnTogglePause(object? sender, EventArgs e)
         {
             _isPaused = !_isPaused;
-            _pauseItem.Text = _isPaused ? "Riprendi" : "Pausa";
+            _pauseItem.Text = _isPaused ? "Resume" : "Pause";
             UpdateHotkeysState();
         }
 
@@ -135,7 +135,7 @@ namespace SpotifyControl
         {
             UnregisterAllHotkeys();
             _isPaused = false;
-            _pauseItem.Text = "Pausa";
+            _pauseItem.Text = "Pause";
             UpdateHotkeysState();
         }
 
