@@ -76,11 +76,21 @@ namespace SpotifyControl
             _barFill.Width = (int)Math.Round(BarWidth * clamped / 100.0);
             _percentLabel.Text = $"{clamped}%";
 
+            UpdatePosition();
+
             if (!Visible)
                 Show();
 
             _hideTimer.Stop();
             _hideTimer.Start();
+        }
+
+        private void UpdatePosition()
+        {
+            var screen = Screen.PrimaryScreen!.Bounds;
+            var target = new Point(screen.Right - Width - 20, screen.Top + 20);
+            if (Location != target)
+                Location = target;
         }
     }
 }
