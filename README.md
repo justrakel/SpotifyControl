@@ -1,3 +1,6 @@
+<img width="1280" height="640" alt="SpotifyControl" src="https://github.com/user-attachments/assets/ef2f13c1-b7db-454a-9b55-d5eeaaa07d2b" />
+
+
 # SpotifyControl
 
 A lightweight Windows system tray utility written in C# to control Spotify's volume and playback using keyboard hotkeys.
@@ -7,8 +10,15 @@ A lightweight Windows system tray utility written in C# to control Spotify's vol
 - **Per-app volume control** using [NAudio](https://github.com/naudio/NAudio) directly through Windows Audio Sessions.
 - **Global hotkeys**, automatically registered **only while Spotify is running**.
 - **Media controls** (play/pause, next, previous track).
-- **Volume OSD overlay**: minimal, click-through, non-activating bar in the top-right corner that auto-hides after 800 ms.
-- **Dynamic system tray icon**: green when hotkeys are active, gray when paused or Spotify is closed.
+- **Volume OSD overlay**: minimal, click-through, non-activating bar in the top-right corner that auto-hides after 800 ms.<img width="360" alt="loading_bar_25" src="https://github.com/user-attachments/assets/007b9470-6924-4805-b5c5-6408053a40b0" />
+
+- **Dynamic system tray icon**: green when hotkeys are active, gray when paused or Spotify is closed.<table>
+<tr>
+<td><img width="120" alt="tray_icon_active" src="https://github.com/user-attachments/assets/6b0e8009-ab76-445d-aa9d-7870019513be"/><br><sub>Active</sub></td>
+<td><img width="120" alt="tray_icon_paused" src="https://github.com/user-attachments/assets/0f9d7bbc-c395-4d61-8996-9285aaba890c"/><br/><sub>Paused / Idle <sub></td>
+</tr>
+</table>
+
 - **Tray menu**: `Pause` / `Resume`, `Reload`, and `Exit`.
 
 ## Hotkeys
@@ -40,7 +50,7 @@ If you don't want to build from source, download `SpotifyControl-v1.0-win-x64.ex
 1. Clone the repository and enter the project folder:
 
 ```bash
-git clone [https://github.com/justrakel/SpotifyControl.git](https://github.com/justrakel/SpotifyControl.git)
+git clone https://github.com/justrakel/SpotifyControl.git
 cd SpotifyControl
 ```
 
