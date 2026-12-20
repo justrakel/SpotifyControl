@@ -15,7 +15,7 @@ A lightweight Windows system tray utility written in C# to control Spotify's vol
 - **Dynamic system tray icon**: green when hotkeys are active, gray when paused or Spotify is closed.<table>
 <tr>
 <td><img width="120" alt="tray_icon_active" src="https://github.com/user-attachments/assets/6b0e8009-ab76-445d-aa9d-7870019513be"/><br><sub>Active</sub></td>
-<td><img width="120" alt="tray_icon_paused" src="https://github.com/user-attachments/assets/0f9d7bbc-c395-4d61-8996-9285aaba890c"/><br/><sub>Paused / Idle <sub></td>
+<td><img width="120" alt="tray_icon_paused" src="https://github.com/user-attachments/assets/0f9d7bbc-c395-4d61-8996-9285aaba890c"/><br/><sub>Paused / Idle </sub></td>
 </tr>
 </table>
 
