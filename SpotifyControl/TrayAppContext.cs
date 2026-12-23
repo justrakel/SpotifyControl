@@ -1,34 +1,37 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Diagnostics;
-using System.Text;
+using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.Runtime.InteropServices;
+using System.Windows.Forms;
 
 namespace SpotifyControl
 {
     internal class TrayAppContext : ApplicationContext
     {
+        private readonly NotifyIcon _notifyIcon = new NotifyIcon();
+        private readonly HotkeyWindows _hotkeyWindow = new HotkeyWindows();
+        private readonly VolumeOsdForm _osd = new VolumeOsdForm();
 
-        NotifyIcon notifyIcon = new NotifyIcon();
-        private HotkeyWindows _hotkeyWindow = new HotkeyWindows();
-
-        private readonly VolumeOsdForm osd = new VolumeOsdForm();
+        private readonly Icon _iconActive;
+        private readonly Icon _iconInactive;
 
         private readonly System.Windows.Forms.Timer _spotifyTimer;
         private readonly ToolStripMenuItem _pauseItem;
         private bool _hotkeysRegistered = false;
         private bool _isPaused = false;
 
-
-
-        //Costructor
         public TrayAppContext()
         {
+            _iconActive = CreateTrayIcon(true);
+            _iconInactive = CreateTrayIcon(false);
+
             ContextMenuStrip menu = new ContextMenuStrip();
 
-            SetTrayIcon(false);
-            notifyIcon.Text = "Spotify Control";
-            notifyIcon.ContextMenuStrip = menu;
-            notifyIcon.Visible = true;
+            _notifyIcon.Icon = _iconInactive;
+            _notifyIcon.Text = "Spotify Control";
+            _notifyIcon.ContextMenuStrip = menu;
+            _notifyIcon.Visible = true;
 
             _hotkeyWindow.HotkeyPressed += OnHotkeyPressed;
             _pauseItem = new ToolStripMenuItem("Pause", null, OnTogglePause);
@@ -37,29 +40,30 @@ namespace SpotifyControl
             menu.Items.Add(new ToolStripSeparator());
             menu.Items.Add("Exit", null, OnExit);
 
-            _spotifyTimer = new System.Windows.Forms.Timer { Interval = 2000 };
+            _spotifyTimer = new System.Windows.Forms.Timer { Interval = 5000 };
             _spotifyTimer.Tick += (s, e) => UpdateHotkeysState();
             _spotifyTimer.Start();
 
-            UpdateHotkeysState(); // check at start up
+            UpdateHotkeysState();
+            TrimMemory();
         }
-
-        //methods
 
         private void SetTrayIcon(bool active)
         {
-            notifyIcon.Icon?.Dispose();
-            notifyIcon.Icon = CreateTrayIcon(active);
+            _notifyIcon.Icon = active ? _iconActive : _iconInactive;
         }
 
         private void OnExit(object? sender, EventArgs e)
         {
             _spotifyTimer.Stop();
             _spotifyTimer.Dispose();
-            notifyIcon.Visible = false;
+            _notifyIcon.Visible = false;
             UnregisterAllHotkeys();
-            osd.Dispose();
-            notifyIcon.Icon?.Dispose();
+            _hotkeyWindow.Dispose();
+            _osd.Dispose();
+            _iconActive.Dispose();
+            _iconInactive.Dispose();
+            _notifyIcon.Dispose();
             Application.Exit();
         }
 
@@ -69,11 +73,11 @@ namespace SpotifyControl
             {
                 case 1:
                     if (AudioController.ChangeProcessVolume("Spotify", 5) is float volUp)
-                        osd.ShowVolume((int)volUp);
+                        _osd.ShowVolume((int)volUp);
                     break;
                 case 2:
                     if (AudioController.ChangeProcessVolume("Spotify", -5) is float volDown)
-                        osd.ShowVolume((int)volDown);
+                        _osd.ShowVolume((int)volDown);
                     break;
                 case 3:
                     HotkeyWindows.SendMediaKey(Keys.MediaNextTrack);
@@ -137,13 +141,14 @@ namespace SpotifyControl
             _isPaused = false;
             _pauseItem.Text = "Pause";
             UpdateHotkeysState();
+            TrimMemory();
         }
 
         private static Icon CreateTrayIcon(bool active)
         {
             using Bitmap bmp = new Bitmap(32, 32);
             using Graphics g = Graphics.FromImage(bmp);
-            g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
             g.Clear(Color.Transparent);
 
             using SolidBrush bg = new SolidBrush(active ? Color.FromArgb(30, 215, 96) : Color.Gray);
@@ -155,12 +160,30 @@ namespace SpotifyControl
             g.FillRectangle(bar, 20, 16, 3, 7);
 
             IntPtr hIcon = bmp.GetHicon();
-            Icon icon = (Icon)Icon.FromHandle(hIcon).Clone();
-            DestroyIcon(hIcon);
-            return icon;
+            try
+            {
+                using var temp = Icon.FromHandle(hIcon);
+                return (Icon)temp.Clone();
+            }
+            finally
+            {
+                DestroyIcon(hIcon);
+            }
         }
 
-        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        internal static void TrimMemory()
+        {
+            try
+            {
+                EmptyWorkingSet(Process.GetCurrentProcess().Handle);
+            }
+            catch { }
+        }
+
+        [DllImport("psapi.dll")]
+        private static extern int EmptyWorkingSet(IntPtr hwProc);
+
+        [DllImport("user32.dll")]
         private static extern bool DestroyIcon(IntPtr handle);
     }
 }

@@ -1,6 +1,6 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Text;
+using System.Drawing;
+using System.Windows.Forms;
 
 namespace SpotifyControl
 {
@@ -21,8 +21,7 @@ namespace SpotifyControl
             BackColor = Color.FromArgb(30, 30, 30);
             ClientSize = new Size(220, 46);
 
-            var screen = Screen.PrimaryScreen!.Bounds;
-            Location = new Point(screen.Right - Width - 20, screen.Top + 20);
+            UpdatePosition();
 
             Panel barBackground = new Panel
             {
@@ -55,11 +54,12 @@ namespace SpotifyControl
             {
                 _hideTimer.Stop();
                 Hide();
+                TrayAppContext.TrimMemory();
             };
         }
 
         protected override bool ShowWithoutActivation => true;
-        //methods  
+
         protected override CreateParams CreateParams
         {
             get
@@ -68,6 +68,14 @@ namespace SpotifyControl
                 cp.ExStyle |= 0x20 | 0x80 | 0x08000000; // click-through, toolwindow, no-activate
                 return cp;
             }
+        }
+
+        private void UpdatePosition()
+        {
+            var screen = Screen.PrimaryScreen!.Bounds;
+            var target = new Point(screen.Right - Width - 20, screen.Top + 20);
+            if (Location != target)
+                Location = target;
         }
 
         public void ShowVolume(int volume)
@@ -85,12 +93,14 @@ namespace SpotifyControl
             _hideTimer.Start();
         }
 
-        private void UpdatePosition()
+        protected override void Dispose(bool disposing)
         {
-            var screen = Screen.PrimaryScreen!.Bounds;
-            var target = new Point(screen.Right - Width - 20, screen.Top + 20);
-            if (Location != target)
-                Location = target;
+            if (disposing)
+            {
+                _hideTimer.Stop();
+                _hideTimer.Dispose();
+            }
+            base.Dispose(disposing);
         }
     }
 }

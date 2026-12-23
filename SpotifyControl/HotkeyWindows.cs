@@ -1,11 +1,10 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Runtime.InteropServices;
-using System.Text;
+using System.Windows.Forms;
 
 namespace SpotifyControl
 {
-    internal class HotkeyWindows : NativeWindow
+    internal class HotkeyWindows : NativeWindow, IDisposable
     {
         private const int WM_HOTKEY = 0x0312;
         public const uint MOD_SHIFT = 0x0004;
@@ -22,13 +21,11 @@ namespace SpotifyControl
 
         public event Action<int>? HotkeyPressed;
 
-        //constructor
         public HotkeyWindows()
         {
             CreateHandle(new CreateParams());
         }
 
-        //methods
         public void Register(int id, uint modifiers, Keys key)
         {
             RegisterHotKey(Handle, id, modifiers, (uint)key);
@@ -43,8 +40,7 @@ namespace SpotifyControl
         {
             if (m.Msg == WM_HOTKEY)
             {
-                int id = m.WParam.ToInt32();
-                HotkeyPressed?.Invoke(id);
+                HotkeyPressed?.Invoke(m.WParam.ToInt32());
             }
             base.WndProc(ref m);
         }
@@ -53,6 +49,12 @@ namespace SpotifyControl
         {
             keybd_event((byte)key, 0, 0, UIntPtr.Zero);               // press
             keybd_event((byte)key, 0, KEYEVENTF_KEYUP, UIntPtr.Zero); // release
+        }
+
+        public void Dispose()
+        {
+            if (Handle != IntPtr.Zero)
+                DestroyHandle();
         }
     }
 }
