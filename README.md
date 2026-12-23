@@ -35,7 +35,7 @@ Active only when Spotify is running and the app is not paused:
 
 ## Download
 
-If you don't want to build from source, download `SpotifyControl-v1.0-win-x64.exe` from the [Releases](https://github.com/justrakel/SpotifyControl/releases) page and run it.
+If you don't want to build from source, download `SpotifyControl-v1.0.1-win-x64.exe` from the [Releases](https://github.com/justrakel/SpotifyControl/releases) page and run it.
 
 > **Security:** Checksums and VirusTotal scan results are listed on the Releases page.
 
